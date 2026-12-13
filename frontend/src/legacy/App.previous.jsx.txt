@@ -1,0 +1,115 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUpRight, Github, Menu, X, Code2, Database, Layers3 } from 'lucide-react';
+import { gsap } from 'gsap';
+import heroPhoto from './assets/dev3.png';
+import casualPhoto from './assets/devnandhan-casual.jpeg';
+
+const projects = [
+  { no: '01', name: 'DriveMate AI', category: 'AI · COMPUTER VISION · DRIVER SAFETY', description: 'A personalized driver-assistance concept that monitors attention and fatigue, then responds with timely alerts and a helpful assistant experience.', stack: ['Python', 'OpenCV', 'MediaPipe', 'AI', 'FastAPI / Django'], status: 'Final-year project', tone: 'blue' },
+  { no: '02', name: 'Employee Management API', category: 'BACKEND · REST API', description: 'A Django REST Framework API for employee records, token authentication, role-based permissions and clean CRUD operations.', stack: ['Python', 'Django REST Framework', 'SQLite', 'Postman'], status: 'Academic project', tone: 'red', link: 'https://github.com/devnandhan4321-code/Employee-Management-API' },
+  { no: '03', name: 'Study Tracker', category: 'BACKEND · PRODUCTIVITY', description: 'A study-session tracker concept for recording work, organising tasks and reviewing progress through API-driven data.', stack: ['Python', 'Django', 'DRF', 'SQL'], status: 'Project concept', tone: 'violet' }
+];
+const skills = [
+  { title: 'Languages', icon: Code2, items: ['Python', 'JavaScript', 'SQL', 'HTML', 'CSS'] },
+  { title: 'Backend & APIs', icon: Layers3, items: ['Django', 'Django REST Framework', 'Flask', 'REST APIs'] },
+  { title: 'Frontend', icon: Code2, items: ['React', 'Responsive UI', 'Bootstrap', 'DOM & Fetch'] },
+  { title: 'Data & Tools', icon: Database, items: ['MySQL', 'SQLite', 'MongoDB', 'Git & GitHub', 'Postman', 'OpenCV'] }
+];
+const nav = [['01', 'Home', '#home'], ['02', 'Work', '#work'], ['03', 'Skills', '#skills'], ['04', 'About', '#about'], ['05', 'Contact', '#contact']];
+
+function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scroll, setScroll] = useState(0);
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [formState, setFormState] = useState('');
+  const heroRef = useRef(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScroll(max > 0 ? (window.scrollY / max) * 100 : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-kicker, .hero-copy, .hero-actions', { y: 24, opacity: 0, duration: .85, stagger: .14, ease: 'power3.out', delay: .15 });
+      gsap.from('.hero-name span', { yPercent: 110, opacity: 0, duration: 1, stagger: .12, ease: 'power4.out', delay: .25 });
+      gsap.from('.hero-photo-wrap', { y: 50, opacity: 0, duration: 1.1, ease: 'power3.out', delay: .35 });
+    }, heroRef);
+    // IntersectionObserver keeps reveals lightweight and works without a scroll plugin.
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); } }), { threshold: .12 });
+    document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+    return () => { window.removeEventListener('scroll', onScroll); observer.disconnect(); ctx.revert(); };
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+  const submit = async (e) => {
+    e.preventDefault(); setFormState('Sending…');
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'}/api/contact/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || Object.values(data).flat().join(' '));
+      setFormState('Thanks — your message has been received.'); setForm({ name: '', email: '', message: '' });
+    } catch (err) { setFormState(`Could not send: ${err.message}. You can email me directly instead.`); }
+  };
+
+  return <div className="site-shell" ref={heroRef}>
+    <div className="scroll-progress" style={{ width: `${scroll}%` }} />
+    <header className="header">
+      <a className="brand" href="#home" onClick={closeMenu}>DM<span>.</span></a>
+      <nav className={`nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
+        {nav.map(([n, label, href]) => <a key={href} href={href} onClick={closeMenu}><small>{n}</small>{label}</a>)}
+      </nav>
+      <a className="header-cta" href="#contact">LET'S TALK <ArrowUpRight size={15} /></a>
+      <button className="menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+    </header>
+
+    <main>
+      <section className="hero" id="home">
+        <div className="hero-grid" />
+        <div className="hero-topline"><span>SOFTWARE DEVELOPER</span><span>KERALA, INDIA · IST</span></div>
+        <div className="hero-main">
+          <div className="hero-left">
+            <p className="hero-kicker">PYTHON <i>·</i> DJANGO <i>·</i> REACT</p>
+            <h1 className="hero-name"><span>DEV</span><span className="name-red">NANDHAN</span></h1>
+            <p className="hero-copy">I build useful web applications, thoughtful APIs<br className="desktop-only" /> and intelligent software that solves real problems.</p>
+            <div className="hero-actions"><a className="button button-light" href="#work">EXPLORE MY WORK <ArrowUpRight size={17} /></a><a className="text-link" href="#about">A LITTLE ABOUT ME <ArrowDown size={14} /></a></div>
+          </div>
+          <div className="hero-photo-wrap"><div className="photo-backdrop" /><img className="hero-photo" src={heroPhoto} alt="Devnandhan standing outdoors in a brown sweater" /><div className="photo-index">PORTRAIT / 01</div><div className="photo-side-label">BUILD · LEARN · IMPROVE</div></div>
+        </div>
+        <div className="hero-bottom"><span><b className="live-dot" /> AVAILABLE FOR OPPORTUNITIES</span><span>SCROLL TO EXPLORE <ArrowDown size={14} /></span></div>
+        <div className="hero-vertical">PORTFOLIO — 2026</div>
+      </section>
+
+      <section className="intro-strip"><p>CURIOUS BY NATURE. <span>BUILT THROUGH PRACTICE.</span></p><div className="ticker"><div>PYTHON <b>✳</b> DJANGO <b>✳</b> REACT <b>✳</b> REST APIS <b>✳</b> SQL <b>✳</b> PYTHON <b>✳</b> DJANGO <b>✳</b> REACT <b>✳</b> REST APIS <b>✳</b> SQL <b>✳</b></div></div></section>
+
+      <section className="section work-section" id="work">
+        <div className="section-heading" data-reveal><div><span className="eyebrow">01 / SELECTED WORK</span><h2>Things I've <em>built.</em></h2></div><p>A few projects where I turn ideas into working software. More details and code are available on request or through GitHub.</p></div>
+        <div className="project-list">{projects.map(p => <article className={`project-card ${p.tone}`} key={p.no} data-reveal><div className="project-number">{p.no}</div><div className="project-content"><span className="eyebrow">{p.category}</span><h3>{p.name}</h3><p>{p.description}</p><div className="tags">{p.stack.map(s => <span key={s}>{s}</span>)}</div></div><div className="project-aside"><span className="project-status">{p.status}</span>{p.link ? <a href={p.link} target="_blank" rel="noreferrer" aria-label={`View ${p.name} on GitHub`}><ArrowUpRight /></a> : <span className="project-arrow"><ArrowUpRight /></span>}</div></article>)}</div>
+      </section>
+
+      <section className="skills-section section" id="skills">
+        <div className="section-heading" data-reveal><div><span className="eyebrow">02 / TOOLKIT</span><h2>Tools of the <em>trade.</em></h2></div><p>Technologies I've worked with through coursework, practice and projects. I'm continuously improving my depth in each area.</p></div>
+        <div className="skill-grid">{skills.map((group, i) => { const Icon = group.icon; return <article className="skill-card" key={group.title} data-reveal><div className="skill-card-top"><span>0{i + 1}</span><Icon size={21} /></div><h3>{group.title}</h3><div className="skill-tags">{group.items.map(item => <span key={item}>{item}</span>)}</div></article> })}</div>
+      </section>
+
+      <section className="about-section section" id="about">
+        <div className="about-photo" data-reveal><img src={casualPhoto} alt="Devnandhan seated on steps wearing a denim jacket and hoodie" /><span className="about-photo-caption">OFF-DUTY / 02</span></div>
+        <div className="about-copy" data-reveal><span className="eyebrow">03 / A LITTLE ABOUT ME</span><h2>Developer in progress.<br /><em>Problem solver</em> by nature.</h2><p>I'm Devnandhan, with a background in Computer Science and Engineering, based in Kerala, India. I enjoy understanding how applications work behind the scenes — from database design and APIs to the interface people use every day.</p><p>My current focus is Python full-stack development with Django and React. I also explore computer vision and AI through projects like DriveMate AI. I learn best by building, testing, fixing and building again.</p><div className="about-facts"><div><b>01</b><span>Python & web development</span></div><div><b>02</b><span>APIs & database design</span></div><div><b>03</b><span>AI & computer vision</span></div></div><a className="text-link light-link" href="#contact">LET'S CONNECT <ArrowUpRight size={15} /></a></div>
+      </section>
+
+      <section className="experience-section section">
+        <div className="section-heading" data-reveal><div><span className="eyebrow">04 / BACKGROUND</span><h2>Learning & <em>growing.</em></h2></div><p>My education and the communities that helped me build confidence beyond the classroom.</p></div>
+        <div className="background-grid"><div className="background-block" data-reveal><span className="eyebrow">EDUCATION</span><div className="timeline-item"><small>2022 — 2026</small><h3>B.Tech — Computer Science & Engineering</h3><p>College of Engineering Kottarakkara</p></div><div className="timeline-item"><small>COMPLETED</small><h3>Higher Secondary (+2)</h3><p>St. Mary's Higher Secondary School, Kizhakkekara</p></div></div><div className="background-block" data-reveal><span className="eyebrow">ACTIVITIES</span><div className="timeline-item"><small>IEEE STUDENT BRANCH</small><h3>Media Lead</h3><p>Event promotion and communications.</p></div><div className="timeline-item"><small>COLLEGE & COMMUNITY</small><h3>Workshop support · NSS volunteer · SPC cadet</h3><p>Teamwork, communication and community participation.</p></div><div className="timeline-item"><small>LANGUAGES</small><h3>English · Hindi · Malayalam</h3></div></div></div>
+      </section>
+
+      <section className="contact-section section" id="contact">
+        <div className="contact-heading" data-reveal><span className="eyebrow">05 / GET IN TOUCH</span><h2>Have a good idea?<br /><em>Let's build it.</em></h2><p>I'm open to entry-level opportunities, internships and interesting collaborations. Feel free to reach out.</p><a className="email-link" href="mailto:devnandhan4321@gmail.com">devnandhan4321@gmail.com <ArrowUpRight size={18} /></a><div className="social-links"><a href="https://github.com/devnandhan4321-code" target="_blank" rel="noreferrer"><Github size={17} /> GITHUB</a></div></div>
+        <form className="contact-form" onSubmit={submit} data-reveal><label>Your name<input required minLength="2" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Name" /></label><label>Email address<input required type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></label><label>Message<textarea required minLength="10" rows="4" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} placeholder="Tell me a little about it…" /></label><button className="button button-red" type="submit">SEND MESSAGE <ArrowUpRight size={17} /></button>{formState && <p className="form-state" role="status">{formState}</p>}</form>
+      </section>
+    </main>
+    <footer className="footer"><a className="brand" href="#home">DM<span>.</span></a><span>DESIGNED & BUILT BY DEV NANDHAN · {new Date().getFullYear()}</span><a href="#home">BACK TO TOP ↑</a></footer>
+  </div>;
+}
+export default App;
+
+/* PREVIOUS VERSION (replaced during the interactive redesign). Kept verbatim for reference; not imported by the app. */

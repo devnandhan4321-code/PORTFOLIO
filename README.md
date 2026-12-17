@@ -207,8 +207,10 @@ Covers the read endpoints, a valid contact submission, invalid payloads, the hon
 The build is fully static, so it is published on Cloudflare Pages from GitHub with zero cost and no server.
 Step-by-step instructions: **[DEPLOY.md](DEPLOY.md)**.
 
-Short version: push to GitHub, connect the repo in Cloudflare Pages, root directory `frontend`, build
-command `npm run build`, output directory `dist`. Every push redeploys automatically.
+Short version: the repo already contains `wrangler.jsonc` at the root. In Cloudflare **Workers & Pages →
+Create → Connect to Git**, pick the repo and enter: project name `devnandhan-portfolio`, build command
+`cd frontend && npm install && npm run build`, deploy command `npx --yes wrangler@4 deploy`, preview command
+`npx --yes wrangler@4 versions upload`. Every push redeploys automatically.
 
 ## Before publishing
 

@@ -1,4 +1,4 @@
-# Publish for free — GitHub + Cloudflare Pages
+# Publish for free — GitHub + Cloudflare Workers Builds
 
 The React build is fully static: no server is required to view the site. The contact form opens the
 visitor's email app with a pre-filled message, so there is nothing to pay for and nothing that can go down.
@@ -9,94 +9,103 @@ Total cost: **₹0**. Total time: about 15 minutes, all of it in the browser.
 
 ## 1. Put the code on GitHub
 
-The repo is already initialised and committed locally (branch `main`). Create an empty repo on GitHub —
-name it `portfolio` — then push:
+Repo: <https://github.com/devnandhan4321-code/PORTFOLIO> (branch `main`).
+
+To publish a change:
 
 ```powershell
 cd portfolio-refined
-git remote add origin https://github.com/<your-username>/portfolio.git
-git push -u origin main
+git add .
+git commit -m "Describe the change"
+git push
 ```
 
-If Git asks for a password, use a **personal access token** (GitHub → Settings → Developer settings →
-Personal access tokens → Fine-grained tokens → Contents: Read and write), not your account password.
+## 2. Connect Cloudflare (Workers Builds — the current Git flow)
 
-## 2. Connect Cloudflare Pages
+Cloudflare's dashboard now sets up Git-connected projects as **Workers Builds**. It asks for a build command
+plus **deploy** and **preview** commands. The repo root contains `wrangler.jsonc`, which tells Wrangler to
+upload only the static files in `frontend/dist`, so the setup is just filling four boxes:
 
 1. Sign up at <https://dash.cloudflare.com/sign-up> (free, no card).
-2. **Workers & Pages → Create → Pages → Connect to Git**, authorise GitHub, pick the `portfolio` repo.
-3. Set the build options exactly like this:
+2. **Workers & Pages → Create → Import a repository / Connect to Git**, authorise GitHub and pick `PORTFOLIO`.
+3. Enter exactly:
 
    | Field | Value |
    |---|---|
-   | Production branch | `main` |
-   | Framework preset | `Vite` |
-   | Root directory | `frontend` |
-   | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Environment variables | none |
+   | Project name | `devnandhan-portfolio` *(must match `name` in `wrangler.jsonc`)* |
+   | Build command | `cd frontend && npm install && npm run build` |
+   | Deploy command | `npx --yes wrangler@4 deploy` |
+   | Preview command | `npx --yes wrangler@4 versions upload` |
+   | Root directory / Advanced | leave empty (repo root) |
 
-   > Root directory matters: the repo root also contains `backend/`, and the app lives in `frontend/`.
+   All commands run from the **repo root**; the leading `cd frontend` is what moves into the Vite app.
 
-4. **Save and Deploy**. First build takes ~1 minute. You get
-   `https://<project-name>.pages.dev` — for example `https://devnandhan.pages.dev`.
+4. Click **Deploy / Save and Deploy**. The first build takes 1–2 minutes.
+5. When asked for a `*.workers.dev` subdomain (first project only), pick the name you want — your site is
+   then live at `https://devnandhan-portfolio.<your-subdomain>.workers.dev`.
 
-Rename the project (Settings → General → Project name) to get the exact subdomain you want, as long as it
-is not already taken.
+Every push to `main` rebuilds and redeploys automatically. Rollback is one click under **Deployments**.
 
-## 3. Choose your link
+> Prefer the shorter `devnandhan.pages.dev`? Go back to **Workers & Pages → Create**, open the **Pages** tab
+> (not Workers), and connect the same repo with: root directory `frontend`, build command `npm run build`,
+> output directory `dist`. The `wrangler.jsonc` file is ignored by Pages. Both paths give the same free
+> static hosting; the Workers flow above is Cloudflare's current default for new Git projects.
 
-| Option | Example | Cost |
-|---|---|---|
-| Pages subdomain | `devnandhan.pages.dev` | Free |
-| Free developer domain | `devnandhan.is-a.dev` | Free — [apply with a GitHub PR](https://github.com/is-a-dev/register) |
-| Your own domain | `devnandhan.com` | ~₹800–1000 / year (`.dev`, `.me`, `.in` similar) |
-
-`dev.portfolio` is not possible — `.portfolio` is not a real domain ending. Free form `sub.domain.com` only
-works on a domain you own.
-
-**Custom domain steps** (Cloudflare Pages → your project → **Custom domains → Set up a domain**):
-
-- Domain bought elsewhere: add the CNAME record Cloudflare shows you at your registrar.
-- Domain bought through Cloudflare: it is added automatically.
-- `is-a.dev`: put `devnandhan.pages.dev` in the `record` field of your `devnandhan.json` and let their bot
-  verify — Cloudflare then accepts `devnandhan.is-a.dev` as a custom domain.
-
-HTTPS certificates are issued automatically and renew themselves. Nothing to configure.
-
-## 4. Publishing updates
-
-- **With GitHub (recommended):** `git push` → Cloudflare rebuilds and deploys in about a minute. Every
-  commit keeps a rollback point (**Deployments → … → Rollback**).
-- **Without GitHub:** `npm run build` in `frontend/`, then drag the `frontend/dist` folder onto
-  **Deployments → Create deployment → Upload assets**.
-
-Local build check:
+## 3. Build locally (optional check)
 
 ```powershell
 cd frontend
-npm run build     # writes dist/
-npm run preview   # serves dist/ at http://localhost:4173
+npm.cmd install
+npm.cmd run build     # writes dist/
+npm.cmd run preview   # serves dist/ at http://localhost:4173
 ```
 
-## 5. After the first deploy
+On Windows PowerShell, `npm` may be blocked by execution policy (`npm.ps1 cannot be loaded`); use `npm.cmd`.
+The same applies to `npx.cmd`.
+
+## 4. Choose your link
+
+| Option | Example | Cost |
+|---|---|---|
+| Workers subdomain | `devnandhan-portfolio.<subdomain>.workers.dev` | Free |
+| Pages subdomain (Pages tab) | `devnandhan.pages.dev` | Free |
+| Free developer domain | `devnandhan.is-a.dev` | Free — [apply with a GitHub PR](https://github.com/is-a-dev/register) |
+| Your own domain | `devnandhan.com` | ~₹800–1000 / year (`.dev`, `.me`, `.in` similar) |
+
+`dev.portfolio` is not possible — `.portfolio` is not a real domain ending.
+
+**Custom domain:** in your project go to **Settings → Domains & Routes → Add → Custom domain** and enter
+the hostname. If you bought the domain elsewhere, create the CNAME record Cloudflare shows you at your
+registrar. HTTPS certificates are issued automatically and renew themselves.
+
+For `is-a.dev`, propose a `devnandhan.json` with `"record": { "CNAME": "<your-project-hostname>" }` via a
+pull request at `github.com/is-a-dev/register`, then add `devnandhan.is-a.dev` as a custom domain.
+
+## 5. Publishing updates
+
+- **With GitHub (recommended):** `git push` → Cloudflare rebuilds and deploys in about a minute.
+- **Content edits:** change `frontend/src/data/content.js` (profile, projects, skills). The static site uses
+  this file as its only content source.
+
+## 6. After the first deploy
 
 1. **Set the real URL in the social preview.** `frontend/index.html` uses relative paths for `og:image` and
    `twitter:image`; some crawlers ignore those. Change both to `https://<your-domain>/og-cover.jpg`.
 2. **Check the site on your phone** and run Lighthouse (Chrome DevTools → Lighthouse).
 3. **Submit the URL to Google** — [Search Console](https://search.google.com/search-console) → URL
    inspection → Request indexing.
-4. **Delete `backend/db.sqlite3`** from your machine before archiving/sharing the project: it holds a local
-   superuser and test messages. It is already git-ignored.
+4. **Delete `backend/db.sqlite3`** before archiving/sharing the project: it holds a local superuser and
+   test messages. It is already git-ignored.
 
 ## What runs where
 
 | Piece | Status |
 |---|---|
-| React UI, GSAP, images, fonts | Static files on Cloudflare's CDN (free, global) |
+| React UI, GSAP, images, fonts | Static files on Cloudflare's global network (free) |
 | Content (profile, projects, skills) | `frontend/src/data/content.js` — edit here, then push |
 | Contact form | `mailto:` draft, opens the visitor's mail app — no server, no spam |
 | Django API (`backend/`) | Not deployed. Kept for later; the frontend only calls it in `npm run dev` or when `VITE_API_URL` is set at build time |
+| `wrangler.jsonc` (repo root) | Tells `wrangler deploy` to publish only `frontend/dist` as static assets |
 
 If you later want messages delivered silently without opening a mail app, a free form service
 (Web3Forms, Formspree) needs only a small change in `src/components/Contact.jsx` — no backend hosting.
@@ -105,7 +114,8 @@ If you later want messages delivered silently without opening a mail app, a free
 
 | Symptom | Fix |
 |---|---|
-| Build fails: `vite: not found` | Root directory is not `frontend`, or `npm install` was skipped — Cloudflare runs it automatically from `package.json`. |
-| Blank page, 404 on assets | Build output directory must be `dist`, not `frontend/dist`. |
-| Fonts/icons missing | Ad-blockers sometimes block Google Fonts; the page falls back to system fonts by design. |
-| Old version still showing | Hard refresh (`Ctrl+Shift+R`) — `index.html` is not cached, but the browser may keep the old tab. |
+| Build fails: `npm: command not found` or `vite: not found` | Build command must be exactly `cd frontend && npm install && npm run build`. |
+| Build fails: `Missing entry-point` / `wrangler` config error | `wrangler.jsonc` is missing from the repo root, or the deploy command is not `npx --yes wrangler@4 deploy`. |
+| Deployed to a different name than the dashboard project | `name` in `wrangler.jsonc` must equal the project name (`devnandhan-portfolio`). |
+| Blank page, 404 on assets | Build output is in `frontend/dist`, not `dist`, because the build runs inside `frontend/`. Check that the deploy log says "Read … files from the assets directory …/frontend/dist". |
+| Old version still showing | Hard refresh (`Ctrl+Shift+R`). |

@@ -33,12 +33,14 @@ upload only the static files in `frontend/dist`, so the setup is just filling fo
    | Field | Value |
    |---|---|
    | Project name | `devnandhan-portfolio` *(must match `name` in `wrangler.jsonc`)* |
-   | Build command | `cd frontend && npm install && npm run build` |
+   | Build command | `npm run build` |
    | Deploy command | `npx --yes wrangler@4 deploy` |
    | Preview command | `npx --yes wrangler@4 versions upload` |
    | Root directory / Advanced | leave empty (repo root) |
 
-   All commands run from the **repo root**; the leading `cd frontend` is what moves into the Vite app.
+   All commands run from the **repo root**. The root `package.json` script `build` delegates to
+   `frontend/` (`npm --prefix frontend install && npm --prefix frontend run build`), so `npm run build`
+   works without changing the root directory.
 
 4. Click **Deploy / Save and Deploy**. The first build takes 1–2 minutes.
 5. When asked for a `*.workers.dev` subdomain (first project only), pick the name you want — your site is
@@ -114,7 +116,8 @@ If you later want messages delivered silently without opening a mail app, a free
 
 | Symptom | Fix |
 |---|---|
-| Build fails: `npm: command not found` or `vite: not found` | Build command must be exactly `cd frontend && npm install && npm run build`. |
+| Build fails: `npm: command not found` or `vite: not found` | Build command must be `npm run build` run from the repo root (the root `package.json` installs and builds `frontend/`). |
+| Build fails: `ENOENT … /repo/package.json` | The repo root `package.json` is missing from the commit; push the latest `main`. |
 | Build fails: `Missing entry-point` / `wrangler` config error | `wrangler.jsonc` is missing from the repo root, or the deploy command is not `npx --yes wrangler@4 deploy`. |
 | Deployed to a different name than the dashboard project | `name` in `wrangler.jsonc` must equal the project name (`devnandhan-portfolio`). |
 | Blank page, 404 on assets | Build output is in `frontend/dist`, not `dist`, because the build runs inside `frontend/`. Check that the deploy log says "Read … files from the assets directory …/frontend/dist". |

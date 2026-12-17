@@ -1,0 +1,10 @@
+{
+  "name": "devnandhan-portfolio-root",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Repo-root helper so CI build systems can run `npm run build` here; the Vite app lives in frontend/.",
+  "scripts": {
+    "build": "npm --prefix frontend install && npm --prefix frontend run build",
+    "deploy": "npx --yes wrangler@4 deploy"
+  }
+}

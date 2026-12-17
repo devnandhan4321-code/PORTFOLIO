@@ -1,5 +1,7 @@
 # Devnandhan — Portfolio (React + Django REST Framework)
 
+**Live:** <https://dev-portfolio.devnandhan4321.workers.dev> · built statically from `frontend/` and deployed by Cloudflare Workers Builds on every push to `main`.
+
 An interactive personal portfolio: dark editorial layout, cobalt-blue atmosphere, restrained red accents,
 oversized type and motion that can be switched off. The React UI reads its content from the Django REST API
 and falls back to local content if the API is unavailable, so the page is never blank.
@@ -209,7 +211,7 @@ Step-by-step instructions: **[DEPLOY.md](DEPLOY.md)**.
 
 Short version: the repo root contains `wrangler.jsonc` and a small `package.json` that builds `frontend/`.
 In Cloudflare **Workers & Pages → Create → Connect to Git**, pick the repo and enter: project name
-`devnandhan-portfolio`, build command `npm run build`, deploy command `npx --yes wrangler@4 deploy`,
+`dev-portfolio`, build command `npm run build`, deploy command `npx --yes wrangler@4 deploy`,
 preview command `npx --yes wrangler@4 versions upload`, root directory left empty. Every push redeploys
 automatically.
 

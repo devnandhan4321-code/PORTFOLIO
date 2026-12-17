@@ -2,7 +2,7 @@
   // Cloudflare Workers Builds config for this static React/Vite site.
   // `npm run build` (run inside frontend/) writes frontend/dist; `wrangler deploy` uploads only those files.
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "devnandhan-portfolio",
+  "name": "dev-portfolio",
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./frontend/dist",

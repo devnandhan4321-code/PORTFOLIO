@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dev-portfolio.devnandhan4321.workers.dev/sitemap.xml

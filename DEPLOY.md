@@ -1,5 +1,8 @@
 # Publish for free — GitHub + Cloudflare Workers Builds
 
+**Live site:** <https://dev-portfolio.devnandhan4321.workers.dev>
+**Repo:** <https://github.com/devnandhan4321-code/PORTFOLIO>
+
 The React build is fully static: no server is required to view the site. The contact form opens the
 visitor's email app with a pre-filled message, so there is nothing to pay for and nothing that can go down.
 
@@ -32,7 +35,7 @@ upload only the static files in `frontend/dist`, so the setup is just filling fo
 
    | Field | Value |
    |---|---|
-   | Project name | `devnandhan-portfolio` *(must match `name` in `wrangler.jsonc`)* |
+   | Project name | `dev-portfolio` *(must match `name` in `wrangler.jsonc`)* |
    | Build command | `npm run build` |
    | Deploy command | `npx --yes wrangler@4 deploy` |
    | Preview command | `npx --yes wrangler@4 versions upload` |
@@ -43,8 +46,8 @@ upload only the static files in `frontend/dist`, so the setup is just filling fo
    works without changing the root directory.
 
 4. Click **Deploy / Save and Deploy**. The first build takes 1–2 minutes.
-5. When asked for a `*.workers.dev` subdomain (first project only), pick the name you want — your site is
-   then live at `https://devnandhan-portfolio.<your-subdomain>.workers.dev`.
+5. When asked for a `*.workers.dev` subdomain (first project only), pick the name you want — this site is
+   live at <https://dev-portfolio.devnandhan4321.workers.dev>.
 
 Every push to `main` rebuilds and redeploys automatically. Rollback is one click under **Deployments**.
 
@@ -69,7 +72,7 @@ The same applies to `npx.cmd`.
 
 | Option | Example | Cost |
 |---|---|---|
-| Workers subdomain | `devnandhan-portfolio.<subdomain>.workers.dev` | Free |
+| Workers subdomain | `dev-portfolio.devnandhan4321.workers.dev` (live now) | Free |
 | Pages subdomain (Pages tab) | `devnandhan.pages.dev` | Free |
 | Free developer domain | `devnandhan.is-a.dev` | Free — [apply with a GitHub PR](https://github.com/is-a-dev/register) |
 | Your own domain | `devnandhan.com` | ~₹800–1000 / year (`.dev`, `.me`, `.in` similar) |
@@ -91,8 +94,10 @@ pull request at `github.com/is-a-dev/register`, then add `devnandhan.is-a.dev` a
 
 ## 6. After the first deploy
 
-1. **Set the real URL in the social preview.** `frontend/index.html` uses relative paths for `og:image` and
-   `twitter:image`; some crawlers ignore those. Change both to `https://<your-domain>/og-cover.jpg`.
+1. **Social preview (done):** `frontend/index.html` now uses absolute URLs
+   (`https://dev-portfolio.devnandhan4321.workers.dev/og-cover.jpg`) for `og:image` and `twitter:image`,
+   plus a canonical link, `og:url` and JSON-LD `url`. If you move to a new domain, update those URLs and
+   `frontend/public/robots.txt` + `sitemap.xml`.
 2. **Check the site on your phone** and run Lighthouse (Chrome DevTools → Lighthouse).
 3. **Submit the URL to Google** — [Search Console](https://search.google.com/search-console) → URL
    inspection → Request indexing.
@@ -119,6 +124,6 @@ If you later want messages delivered silently without opening a mail app, a free
 | Build fails: `npm: command not found` or `vite: not found` | Build command must be `npm run build` run from the repo root (the root `package.json` installs and builds `frontend/`). |
 | Build fails: `ENOENT … /repo/package.json` | The repo root `package.json` is missing from the commit; push the latest `main`. |
 | Build fails: `Missing entry-point` / `wrangler` config error | `wrangler.jsonc` is missing from the repo root, or the deploy command is not `npx --yes wrangler@4 deploy`. |
-| Deployed to a different name than the dashboard project | `name` in `wrangler.jsonc` must equal the project name (`devnandhan-portfolio`). |
+| Deployed to a different name than the dashboard project | `name` in `wrangler.jsonc` must equal the project name (`dev-portfolio`). |
 | Blank page, 404 on assets | Build output is in `frontend/dist`, not `dist`, because the build runs inside `frontend/`. Check that the deploy log says "Read … files from the assets directory …/frontend/dist". |
 | Old version still showing | Hard refresh (`Ctrl+Shift+R`). |
